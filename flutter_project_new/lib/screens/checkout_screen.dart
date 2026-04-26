@@ -289,10 +289,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         items: orderItems,
         shippingAddress: _addressController.text.trim(),
         paymentMethod: _selectedPaymentMethod,
-        tipePembayaran: _selectedPaymentMethod == 'midtrans'
-            ? _selectedPaymentType
-            ? _selectedPaymentType // Kirim 'penuh' atau 'dp'
-            : null, // Kirim tipe pembayaran jika Midtrans
+        // Kirim 'penuh' atau 'dp' hanya untuk Midtrans
+        tipePembayaran:
+            _selectedPaymentMethod == 'midtrans' ? _selectedPaymentType : null,
         shippingCostId: _selectedShippingId,
         discountId: _selectedDiscountId,
         notes: _notesController.text.trim().isEmpty
