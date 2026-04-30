@@ -7,6 +7,7 @@ use App\Models\M_Pembayaran;
 use App\Services\MidtransService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class C_Pembayaran extends Controller
 {
@@ -114,7 +115,7 @@ class C_Pembayaran extends Controller
             }
 
         } catch (\Exception $e) {
-            \Log::error('Midtrans notification error', [
+            Log::error('Midtrans notification error', [
                 'message' => $e->getMessage(),
                 'request' => $request->all()
             ]);

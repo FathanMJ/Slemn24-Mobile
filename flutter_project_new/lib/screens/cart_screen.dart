@@ -6,7 +6,7 @@ import 'checkout_screen.dart';
 
 class CartScreen extends StatefulWidget {
   final OrderItem? initialItem;
-  
+
   const CartScreen({super.key, this.initialItem});
 
   @override
@@ -48,10 +48,7 @@ class _CartScreenState extends State<CartScreen> {
       appBar: AppBar(
         title: const Text(
           'Keranjang Pesanan',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
         ),
         backgroundColor: AppColors.white,
         foregroundColor: AppColors.text,
@@ -59,10 +56,7 @@ class _CartScreenState extends State<CartScreen> {
         centerTitle: true,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(
-            height: 1,
-            color: AppColors.borderColor,
-          ),
+          child: Container(height: 1, color: AppColors.borderColor),
         ),
       ),
       body: _cart.items.isEmpty
@@ -110,10 +104,7 @@ class _CartScreenState extends State<CartScreen> {
           const SizedBox(height: 8),
           Text(
             'Belum ada item dalam keranjang Anda',
-            style: TextStyle(
-              fontSize: 16,
-              color: AppColors.textLight,
-            ),
+            style: TextStyle(fontSize: 16, color: AppColors.textLight),
           ),
           const SizedBox(height: 32),
           ElevatedButton(
@@ -130,10 +121,7 @@ class _CartScreenState extends State<CartScreen> {
             ),
             child: const Text(
               'Mulai Custom Order',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -372,9 +360,7 @@ class _CartScreenState extends State<CartScreen> {
               children: [
                 Text(
                   'Total: ${item.totalQuantity} pcs',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
                 Text(
                   'Rp ${item.totalPrice.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}',
@@ -408,18 +394,12 @@ class _CartScreenState extends State<CartScreen> {
         children: [
           Text(
             'Detail Ukuran: $sizeDetails',
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textLight,
-            ),
+            style: const TextStyle(fontSize: 12, color: AppColors.textLight),
           ),
           const SizedBox(height: 4),
           Text(
             'Desain: ${item.designFile ?? item.templateName ?? 'Template Polos'}',
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textLight,
-            ),
+            style: const TextStyle(fontSize: 12, color: AppColors.textLight),
           ),
         ],
       ),
@@ -447,10 +427,7 @@ class _CartScreenState extends State<CartScreen> {
             children: [
               const Text(
                 'Total Pesanan:',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               Text(
                 'Rp ${_cart.totalPrice.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}',
@@ -485,10 +462,7 @@ class _CartScreenState extends State<CartScreen> {
               ),
               child: const Text(
                 'Checkout',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -534,132 +508,4 @@ class _CartScreenState extends State<CartScreen> {
       },
     );
   }
-
-  void _showCheckoutDialog() {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: const Row(
-            children: [
-              Icon(Icons.payment, color: AppColors.primary),
-              SizedBox(width: 8),
-              Text('Pilih Metode Pembayaran'),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'Total yang harus dibayar:',
-                style: TextStyle(fontSize: 16),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Rp ${_cart.totalPrice.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Pilih metode pembayaran:',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: const Text('Batal'),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                _showPaymentSuccessDialog();
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.white,
-              ),
-              child: const Text('Bayar DP (30%)'),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                _showPaymentSuccessDialog();
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.success,
-                foregroundColor: AppColors.white,
-              ),
-              child: const Text('Bayar Full'),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  void _showPaymentSuccessDialog() {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: const Row(
-            children: [
-              Icon(Icons.check_circle, color: AppColors.success),
-              SizedBox(width: 8),
-              Text('Pesanan Berhasil'),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('Pesanan Anda telah berhasil dibuat!'),
-              const SizedBox(height: 8),
-              Text(
-                'ID Pesanan: #${DateTime.now().millisecondsSinceEpoch}',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Status: Pending Konfirmasi',
-                style: TextStyle(
-                  color: AppColors.textLight,
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            ElevatedButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                // TODO: Navigate to order tracking
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.white,
-              ),
-              child: const Text('Lihat Status Pesanan'),
-            ),
-          ],
-        );
-      },
-    );
-  }
 }
-

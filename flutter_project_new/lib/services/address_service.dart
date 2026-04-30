@@ -1,5 +1,4 @@
 import 'laravel_api_service.dart';
-import '../config/api_config.dart';
 import '../models/address.dart';
 
 class AddressService {
@@ -80,4 +79,3 @@ class AddressService {
     }
   }
 }
-

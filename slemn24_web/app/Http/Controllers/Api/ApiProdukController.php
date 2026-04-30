@@ -41,14 +41,14 @@ class ApiProdukController extends Controller
         $produks = $query->paginate($perPage);
 
         // Transform data untuk memastikan format konsisten
-        $produks->getCollection()->transform(function ($produk) {
+        $transformedItems = collect($produks->items())->map(function ($produk) {
             return [
                 'id_produk' => $produk->id_produk,
-                'id' => $produk->id_produk, // Untuk kompatibilitas
+                'id' => $produk->id_produk,
                 'nama' => $produk->nama,
                 'deskripsi' => $produk->deskripsi,
                 'harga_dasar' => $produk->harga_dasar,
-                'tipe_produk' => $produk->tipe_produk ?? 'biasa', // Tambahkan tipe_produk
+                'tipe_produk' => $produk->tipe_produk ?? 'biasa',
                 'kategori_id' => $produk->kategori_id,
                 'kategori' => $produk->kategori ? [
                     'id_kategori' => $produk->kategori->id_kategori,
@@ -72,11 +72,17 @@ class ApiProdukController extends Controller
                 'dibuat_pada' => $produk->dibuat_pada,
                 'diperbarui_pada' => $produk->diperbarui_pada,
             ];
-        });
+        })->toArray();
 
         return response()->json([
             'success' => true,
-            'data' => $produks
+            'data' => $transformedItems,
+            'pagination' => [
+                'current_page' => $produks->currentPage(),
+                'per_page' => $produks->perPage(),
+                'total' => $produks->total(),
+                'last_page' => $produks->lastPage(),
+            ]
         ]);
     }
 
@@ -106,7 +112,7 @@ class ApiProdukController extends Controller
     public function search(Request $request)
     {
         $query = $request->get('q');
-        
+
         if (!$query) {
             return response()->json([
                 'success' => false,

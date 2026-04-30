@@ -32,14 +32,14 @@ class C_Chat extends Controller
         $room = M_ChatRoom::findOrFail($id);
 
         $msg = new M_ChatMessage();
-        $msg->room_id = $room->id_chat_room ?? $room->id ?? $id;
+        $msg->room_id = $id;
         $msg->sender_type = 'admin';
         $msg->sender_id = auth()->id();
         if ($request->hasFile('file')) {
             $path = $request->file('file')->store('chat', 'public');
             $msg->file_path = $path;
         }
-        $msg->content = $request->content;
+        $msg->content = $request->input('content');
         $msg->dikirim_pada = now();
         $msg->save();
 

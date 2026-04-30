@@ -15,6 +15,7 @@ use App\Services\MidtransService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
 class ApiPesananController extends Controller
@@ -60,7 +61,7 @@ class ApiPesananController extends Controller
      */
     public function store(Request $request)
     {
-        $validator = \Validator::make($request->all(), [
+        $validator = Validator::make($request->all(), [
             'items' => 'required|array',
             'items.*.varian_id' => 'required|exists:varian_produk,id_varian',
             'items.*.jumlah' => 'required|integer|min:1',
@@ -104,7 +105,7 @@ class ApiPesananController extends Controller
                 if (!$varian) {
                     throw new \Exception('Varian produk tidak ditemukan: ' . $item['varian_id']);
                 }
-                
+
                 $harga = (float) ($varian->produk->harga_dasar ?? 0) + (float) ($varian->harga_tambahan ?? 0);
                 $jumlah = (int) ($item['jumlah'] ?? 1);
                 $subtotal += $harga * $jumlah;
@@ -134,7 +135,7 @@ class ApiPesananController extends Controller
             // Handle ongkir - bisa dari ongkir_id atau data langsung dari Raja Ongkir
             $ongkir = 0;
             $ongkirId = $request->ongkir_id;
-            
+
             // Jika ada data ongkir dari Raja Ongkir, buat record baru
             if (!$ongkirId && $request->has('kurir_pengiriman') && $request->has('layanan_pengiriman')) {
                 $ongkirData = M_Ongkir::create([
@@ -179,7 +180,7 @@ class ApiPesananController extends Controller
                     'name' => 'Diskon',
                 ];
             }
-            
+
             // Validate item_details is not empty
             if (empty($itemDetails)) {
                 throw new \Exception('Item details tidak boleh kosong');
@@ -244,7 +245,7 @@ class ApiPesananController extends Controller
                     'payment_amount' => $jumlahBayar,
                     'payment_type' => $pembayaran->tipe,
                 ]);
-                
+
                 // Sesuaikan itemDetails untuk Midtrans jika DP
                 $midtransItemDetails = $itemDetails;
                 if ($isDp) {
@@ -261,7 +262,7 @@ class ApiPesananController extends Controller
                     ]);
                     throw new \RuntimeException('Gagal membuat pembayaran Midtrans. Pastikan MIDTRANS_SERVER_KEY dan MIDTRANS_CLIENT_KEY sudah dikonfigurasi di .env');
                 }
-                
+
                 $pembayaran->update(['transaksi_id' => $midtransPayload['transaction_details']['order_id']]);
                 Log::info('Midtrans snap token created', [
                     'has_token' => !empty($snapPayload['token']),
@@ -277,8 +278,8 @@ class ApiPesananController extends Controller
                 $snapRedirectUrl = $snapPayload['redirect_url'] ?? null;
                 if (!$snapRedirectUrl && isset($snapPayload['token'])) {
                     $environment = $this->midtransService->isProduction() ? 'production' : 'sandbox';
-                    $baseUrl = $environment === 'production' 
-                        ? 'https://app.midtrans.com' 
+                    $baseUrl = $environment === 'production'
+                        ? 'https://app.midtrans.com'
                         : 'https://app.sandbox.midtrans.com';
                     $snapRedirectUrl = $baseUrl . '/snap/v2/vtweb/' . $snapPayload['token'];
                     Log::info('Midtrans: Generated redirect URL from token', [
@@ -450,7 +451,7 @@ class ApiPesananController extends Controller
             ], 404);
         }
 
-        $validator = \Validator::make($request->all(), [
+        $validator = Validator::make($request->all(), [
             'status' => 'required|in:pending,lunas,gagal'
         ]);
 
@@ -555,14 +556,14 @@ class ApiPesananController extends Controller
     private function buildMidtransPayload(M_Pesanan $pesanan, M_Pelanggan $pelanggan, $shippingAddress, array $itemDetails, $total, $pembayaranId)
     {
         $customerName = $pelanggan->nama ?? 'Pelanggan';
-        
+
         // Validate and calculate total from item_details
         $calculatedTotal = 0;
         foreach ($itemDetails as $item) {
             $itemTotal = ($item['price'] ?? 0) * ($item['quantity'] ?? 0);
             $calculatedTotal += $itemTotal;
         }
-        
+
         // Ensure gross_amount matches calculated total
         $grossAmount = (int) round($calculatedTotal);
         if (abs($grossAmount - $total) > 1) {
@@ -574,20 +575,20 @@ class ApiPesananController extends Controller
             // Use calculated total to ensure consistency
             $grossAmount = (int) round($calculatedTotal);
         }
-        
+
         // Validate customer phone (must be numeric, min 10 digits)
         $customerPhone = $pelanggan->telepon ?? '0800000000';
         $customerPhone = preg_replace('/[^0-9]/', '', $customerPhone); // Remove non-numeric
         if (strlen($customerPhone) < 10) {
             $customerPhone = '0800000000';
         }
-        
+
         // Validate email
         $customerEmail = $pelanggan->email ?? 'customer@example.com';
         if (!filter_var($customerEmail, FILTER_VALIDATE_EMAIL)) {
             $customerEmail = 'customer@example.com';
         }
-        
+
         // Ensure order_id is unique and valid (Midtrans requires unique order_id)
         // Use order_id with timestamp to ensure uniqueness
         $orderId = (string) $pembayaranId . '-' . time();
@@ -595,7 +596,7 @@ class ApiPesananController extends Controller
         if (strlen($orderId) > 50) {
             $orderId = substr($orderId, 0, 50);
         }
-        
+
         $payload = [
             'transaction_details' => [
                 'order_id' => $orderId,
@@ -636,7 +637,7 @@ class ApiPesananController extends Controller
             'currency' => 'IDR',
             // Note: callbacks are handled via webhook notification, not needed in Snap payload
         ];
-        
+
         // Validate item_details structure
         foreach ($itemDetails as $index => $item) {
             if (!isset($item['id']) || !isset($item['price']) || !isset($item['quantity']) || !isset($item['name'])) {
@@ -646,7 +647,7 @@ class ApiPesananController extends Controller
                 ]);
                 throw new \Exception('Item details tidak valid: field id, price, quantity, atau name tidak ditemukan');
             }
-            
+
             // Ensure price and quantity are positive integers (except for discount)
             if ($item['price'] < 0 && $item['id'] !== 'DISKON') {
                 Log::warning('Midtrans payload: Negative price for non-discount item', [
@@ -654,7 +655,7 @@ class ApiPesananController extends Controller
                 ]);
             }
         }
-        
+
         // Log payload for debugging (without sensitive data)
         Log::info('Midtrans payload built', [
             'order_id' => $payload['transaction_details']['order_id'],
@@ -673,7 +674,7 @@ class ApiPesananController extends Controller
                 ];
             }, $itemDetails),
         ]);
-        
+
         return $payload;
     }
 
